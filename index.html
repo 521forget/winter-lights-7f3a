@@ -157,11 +157,29 @@
         var r = await reader.read();
         if (r.done) break;
         chunks.push(r.value); received += r.value.length;
-        if (total > 0) setStatus('正在下载加密数据… ' + Math.min(99, Math.round(received / total * 100)) + '%');
+        if (total > 0) {
+          var pct = Math.min(99, Math.round(received / total * 100));
+          setStatus((busy ? '正在下载加密数据… ' : '正在准备加密数据… ') + pct + '%');
+        }
       }
       var out = new Uint8Array(received), off = 0;
       for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
       return out.buffer;
+    }
+
+    var vaultPromise = null;
+    function loadVault() {
+      if (!vaultPromise) {
+        vaultPromise = fetchVault().then(function (buf) {
+          if (!busy) setStatus('加密数据已就绪，输入口令即可解锁');
+          return buf;
+        }).catch(function (err) {
+          vaultPromise = null;
+          if (!busy) setStatus('');
+          throw err;
+        });
+      }
+      return vaultPromise;
     }
 
     function unpack(buffer) {
@@ -212,7 +230,7 @@
       if (!window.crypto || !window.crypto.subtle) { setStatus('当前浏览器不支持解密，请换用系统浏览器或更新浏览器后再试', 'is-error'); return; }
       setStatus(''); setProgress(true, 0); setBusy(true, '正在下载…');
       try {
-        var raw = await fetchVault();
+        var raw = await loadVault();
         var bytes = new Uint8Array(raw);
         for (var i = 0; i < MAGIC.length; i++) if (bytes[i] !== MAGIC[i]) throw new Error('BAD_VAULT');
         var dv = new DataView(raw), iterations = dv.getUint32(8, false);
@@ -238,6 +256,9 @@
         else { setStatus('解密失败，请刷新页面后重试', 'is-error'); }
       }
     });
+
+    // 页面打开后立即在后台准备加密数据，与输入口令的过程重叠，减少等待。
+    loadVault().catch(function () {});
   })();
   </script>
 </body>
