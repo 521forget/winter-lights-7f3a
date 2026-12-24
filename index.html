@@ -115,7 +115,7 @@
   var statusEl = $('status'), progress = $('progress'), progressBar = $('progress-bar'), busy = false;
 
   // 由构建脚本替换为本次构建的随机版本号；公开文件按版本分目录，浏览器缓存不会拿到旧数据。
-  var BUILD_ID = 'b03749f09641';
+  var BUILD_ID = 'c35a6f67e534';
   var CORE_FILE = 'data/' + BUILD_ID + '/core.bin';
   var CACHE_PREFIX = 'lv-vault-';
   var CACHE_NAME = CACHE_PREFIX + BUILD_ID;
@@ -173,27 +173,37 @@
   }
 
   async function requestBytes(file, onProgress) {
-    var res = await fetch(file, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP_' + res.status);
-    var total = parseInt(res.headers.get('content-length') || '0', 10) || 0;
-    if (!res.body || !res.body.getReader) return await res.arrayBuffer();
-    var reader = res.body.getReader(), chunks = [], received = 0;
-    while (true) {
-      var r = await reader.read();
-      if (r.done) break;
-      chunks.push(r.value); received += r.value.length;
-      if (onProgress) onProgress(total > 0 ? Math.min(99, Math.round(received / total * 100)) : 0);
+    // 移动网络容易卡住：超过 45 秒没有完成就中止并重试，避免礼盒一直转圈。
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 45000) : null;
+    try {
+      var res = await fetch(file, ctrl ? { cache: 'no-store', signal: ctrl.signal } : { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP_' + res.status);
+      var total = parseInt(res.headers.get('content-length') || '0', 10) || 0;
+      if (!res.body || !res.body.getReader) return await res.arrayBuffer();
+      var reader = res.body.getReader(), chunks = [], received = 0;
+      while (true) {
+        var r = await reader.read();
+        if (r.done) break;
+        chunks.push(r.value); received += r.value.length;
+        if (onProgress) onProgress(total > 0 ? Math.min(99, Math.round(received / total * 100)) : 0);
+      }
+      var out = new Uint8Array(received), off = 0;
+      for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
+      return out.buffer;
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw new Error('TIMEOUT');
+      throw e;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-    var out = new Uint8Array(received), off = 0;
-    for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
-    return out.buffer;
   }
 
-  // 先查浏览器 Cache Storage（只缓存密文），没有再走网络；下载成功后写入缓存，供下次访问秒开。
-  async function fetchEncrypted(file, isCore) {
+  // 先查浏览器 Cache Storage（只缓存密文），没有再走网络；下载成功后异步写入缓存，不阻塞当前素材显示。
+  async function fetchEncrypted(file, isCore, forceNetwork) {
     var url = absUrl(file);
     var cache = await openCache();
-    if (cache) {
+    if (cache && !forceNetwork) {
       try {
         var hit = await cache.match(url);
         if (hit) {
@@ -207,9 +217,18 @@
       setStatus((busy ? '正在下载加密数据… ' : '正在准备加密数据… ') + pct + '%');
     } : null);
     if (cache) {
-      try { await cache.put(url, new Response(buf.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })); } catch (e) {}
+      try {
+        var copy = buf.slice(0);
+        cache.put(url, new Response(copy, { headers: { 'Content-Type': 'application/octet-stream' } })).catch(function () {});
+      } catch (e) {}
     }
     return buf;
+  }
+
+  async function dropCached(file) {
+    var cache = await openCache();
+    if (!cache) return;
+    try { await cache.delete(absUrl(file)); } catch (e) {}
   }
 
   var corePromise = null;
@@ -299,9 +318,22 @@
       var p = (async function () {
         var file = manifest.chunks && manifest.chunks[chunkId];
         if (!file) throw new Error('UNKNOWN_CHUNK');
-        var raw = await fetchEncrypted(file, false);
-        var plain = await decryptChunk(raw);
-        registerAssets(unpack(plain), vault);
+        var lastErr = null;
+        // 手机网络不稳定或本地缓存损坏时，自动清除缓存并重新下载，最多尝试 3 次。
+        for (var attempt = 0; attempt < 3; attempt++) {
+          try {
+            var raw = await fetchEncrypted(file, false, attempt > 0);
+            var plain = await decryptChunk(raw);
+            registerAssets(unpack(plain), vault);
+            return;
+          } catch (e) {
+            lastErr = e;
+            if (e && e.message === 'UNKNOWN_CHUNK') throw e;
+            await dropCached(file);
+            if (attempt < 2) await new Promise(function (r) { setTimeout(r, 350 * (attempt + 1)); });
+          }
+        }
+        throw lastErr || new Error('BAD_CHUNK');
       })();
       vault.chunkPromises.set(chunkId, p);
       try { await p; } catch (e) { vault.chunkPromises.delete(chunkId); throw e; }
@@ -334,9 +366,8 @@
     if (!cssRe.test(appHtml) || !jsRe.test(appHtml)) throw new Error('BAD_TEMPLATE');
     var out = appHtml.replace(cssRe, function () { return cssTag; }).replace(jsRe, function () { return scriptTag; });
     out = out.replace(/<link\s+rel="preload"[^>]*>\s*/gi, '');
-    window.addEventListener('pagehide', function () {
-      try { (window.__VAULT__ && window.__VAULT__.revoke || []).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); } catch (e) {}
-    });
+    // 不再在 pagehide 时回收 Blob 地址：手机切换应用或锁屏会触发 pagehide，
+    // 提前回收会导致返回页面后礼盒里的照片 / 视频无法加载；页面真正关闭时由浏览器自动回收。
     document.open();
     document.write(out);
     document.close();
