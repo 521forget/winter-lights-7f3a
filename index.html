@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a18">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="私人加密空间">
+  <title>私人空间</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23140a1c'/%3E%3Crect x='17' y='29' width='30' height='23' rx='6' fill='%23FF8FA3'/%3E%3Cpath d='M23 29v-6a9 9 0 0 1 18 0v6' fill='none' stroke='%23FFE2A6' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='40' r='3.6' fill='%23FFE9C7'/%3E%3C/svg%3E">
+  <style>
+    :root { color-scheme: dark; --bg: #080712; --pink: #ff8fa3; --pink-deep: #e84c82; --gold: #ffe2a6; --text: #fbf4ec; --muted: rgba(244, 234, 244, .66); --line: rgba(255, 226, 166, .18); --card: rgba(25, 20, 44, .74); --err: #ffb3b3; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100vh; min-height: 100dvh; overflow-x: hidden; display: flex; align-items: center; justify-content: center;
+      padding: calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+    }
+    body::before, body::after { content: ""; position: fixed; z-index: 0; border-radius: 50%; filter: blur(12px); pointer-events: none; }
+    body::before { width: 62vmax; height: 62vmax; left: -22vmax; top: -25vmax; background: radial-gradient(circle at 50% 50%, rgba(232, 76, 130, .34), rgba(122, 44, 94, .16) 46%, transparent 70%); }
+    body::after { width: 58vmax; height: 58vmax; right: -24vmax; bottom: -26vmax; background: radial-gradient(circle at 50% 50%, rgba(86, 70, 190, .32), rgba(30, 46, 112, .14) 48%, transparent 72%); }
+    .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .sky i { position: absolute; display: block; border-radius: 50%; background: #fff4e2; opacity: .55; box-shadow: 0 0 12px 2px rgba(255, 226, 166, .55); animation: twinkle 4.8s ease-in-out infinite; }
+    .sky i:nth-child(1) { left: 12%; top: 16%; width: 4px; height: 4px; animation-delay: -1.2s; }
+    .sky i:nth-child(2) { left: 83%; top: 12%; width: 3px; height: 3px; animation-delay: -2.6s; }
+    .sky i:nth-child(3) { left: 72%; top: 27%; width: 2px; height: 2px; animation-delay: -.4s; }
+    .sky i:nth-child(4) { left: 21%; top: 72%; width: 3px; height: 3px; animation-delay: -3.3s; }
+    .sky i:nth-child(5) { left: 88%; top: 66%; width: 4px; height: 4px; animation-delay: -1.8s; }
+    .sky i:nth-child(6) { left: 8%; top: 44%; width: 2px; height: 2px; animation-delay: -4.1s; }
+    .sky i:nth-child(7) { left: 57%; top: 8%; width: 2px; height: 2px; animation-delay: -2.1s; }
+    .sky i:nth-child(8) { left: 39%; top: 88%; width: 2px; height: 2px; animation-delay: -.9s; }
+    @keyframes twinkle { 0%, 100% { opacity: .22; transform: scale(.8); } 50% { opacity: .88; transform: scale(1.12); } }
+    .card {
+      position: relative; z-index: 1; width: min(100%, 420px); padding: 34px 24px 24px; border-radius: 28px;
+      background: linear-gradient(165deg, rgba(41, 31, 67, .82), rgba(18, 15, 36, .9)); border: 1px solid var(--line);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, .52), inset 0 1px 0 rgba(255, 255, 255, .07); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      animation: rise .7s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .lock-wrap { width: 82px; height: 82px; margin: 0 auto 18px; border-radius: 26px; display: grid; place-items: center; position: relative; background: linear-gradient(160deg, rgba(255, 143, 163, .22), rgba(255, 226, 166, .08)); border: 1px solid rgba(255, 226, 166, .26); box-shadow: 0 12px 34px rgba(232, 76, 130, .22), inset 0 1px 0 rgba(255, 255, 255, .12); }
+    .lock-wrap::after { content: ""; position: absolute; inset: -12px; border-radius: 34px; border: 1px solid rgba(255, 143, 163, .13); pointer-events: none; }
+    .lock-wrap svg { width: 42px; height: 42px; filter: drop-shadow(0 4px 10px rgba(232, 76, 130, .35)); }
+    .eyebrow { text-align: center; font-family: Georgia, "Times New Roman", serif; font-size: 11px; letter-spacing: .3em; color: var(--gold); opacity: .82; margin-bottom: 8px; }
+    h1 { margin: 0; text-align: center; font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif; font-size: 29px; letter-spacing: .08em; font-weight: 700; text-shadow: 0 4px 20px rgba(255, 143, 163, .25); }
+    .sub { margin: 10px auto 24px; max-width: 310px; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+    .field { position: relative; margin-bottom: 12px; }
+    .field input {
+      width: 100%; height: 52px; border-radius: 16px; border: 1px solid rgba(255, 226, 166, .22); background: rgba(8, 7, 18, .58);
+      color: var(--text); font: inherit; font-size: 16px; padding: 0 52px 0 17px; outline: none; transition: border-color .2s, box-shadow .2s, background .2s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .field input::placeholder { color: rgba(244, 234, 244, .38); font-size: 14px; }
+    .field input:focus { border-color: rgba(255, 143, 163, .72); box-shadow: 0 0 0 4px rgba(255, 143, 163, .13); background: rgba(8, 7, 18, .72); }
+    .field input:disabled { opacity: .68; }
+    .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; padding: 0; }
+    .eye:hover, .eye:focus-visible { color: var(--gold); background: rgba(255, 255, 255, .06); outline: none; }
+    .eye svg { width: 21px; height: 21px; }
+    .submit {
+      width: 100%; height: 52px; border: 0; border-radius: 16px; cursor: pointer; font: inherit; font-size: 15.5px; font-weight: 700; letter-spacing: .06em;
+      color: #30131f; background: linear-gradient(135deg, #ffe2a6, #ffb0be 52%, #ff8fa3); box-shadow: 0 12px 28px rgba(232, 76, 130, .3), inset 0 1px 0 rgba(255, 255, 255, .5);
+      transition: transform .15s, filter .2s, opacity .2s; display: flex; align-items: center; justify-content: center; gap: 9px;
+    }
+    .submit:hover { filter: brightness(1.05); }
+    .submit:active { transform: translateY(1px) scale(.994); }
+    .submit:focus-visible { outline: 2px solid #fff3d4; outline-offset: 3px; }
+    .submit:disabled { cursor: default; opacity: .78; filter: saturate(.82); }
+    .spinner { width: 17px; height: 17px; border-radius: 50%; border: 2px solid rgba(48, 19, 31, .25); border-top-color: #30131f; animation: spin .8s linear infinite; display: none; }
+    .submit.is-busy .spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .status { min-height: 22px; margin: 12px 2px 0; text-align: center; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+    .status.is-error { color: var(--err); }
+    .status.is-ok { color: #a9efd4; }
+    .progress { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-top: 12px; opacity: 0; transition: opacity .25s; }
+    .progress.is-show { opacity: 1; }
+    .progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ffe2a6, #ff8fa3); transition: width .18s ease; }
+    .privacy { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 226, 166, .11); display: flex; align-items: center; justify-content: center; gap: 7px; color: rgba(244, 234, 244, .48); font-size: 11.5px; letter-spacing: .03em; }
+    .privacy svg { width: 13px; height: 13px; flex: none; opacity: .8; }
+    @media (max-height: 640px) { .card { padding-top: 26px; } .lock-wrap { width: 68px; height: 68px; border-radius: 22px; margin-bottom: 12px; } .lock-wrap svg { width: 34px; height: 34px; } h1 { font-size: 25px; } .sub { margin-bottom: 18px; } }
+    @media (prefers-reduced-motion: reduce) { .sky i, .card { animation: none; } .submit, .field input { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <main class="card" id="unlock-card">
+    <div class="lock-wrap" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none"><rect x="9" y="21" width="30" height="22" rx="7" fill="#FF8FA3"/><path d="M15 21v-6.5a9 9 0 0 1 18 0V21" stroke="#FFE2A6" stroke-width="4.6" stroke-linecap="round"/><circle cx="24" cy="31" r="3.5" fill="#FFE9C7"/><path d="M24 33.5v4.2" stroke="#FFE9C7" stroke-width="3.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="eyebrow">PRIVATE · ENCRYPTED</div>
+    <h1>私人回忆</h1>
+    <p class="sub">这是一份只属于你的加密空间。<br>请输入访问口令，解开藏在里面的回忆。</p>
+    <form id="unlock-form" autocomplete="off" novalidate>
+      <div class="field">
+        <input id="pass" type="password" name="pass" placeholder="输入访问口令" aria-label="访问口令" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="200">
+        <button id="eye" class="eye" type="button" aria-label="显示口令" title="显示口令">
+          <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12s3.5-6.2 9.4-6.2S21.4 12 21.4 12s-3.5 6.2-9.4 6.2S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+        </button>
+      </div>
+      <button id="submit" class="submit" type="submit"><span class="spinner" aria-hidden="true"></span><span id="submit-label">解锁回忆</span></button>
+      <div class="progress" id="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </form>
+    <div class="privacy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+      <span>端到端加密 · 口令仅在本机解密，不会被上传或保存</span>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var form = $('unlock-form'), pass = $('pass'), eye = $('eye'), submit = $('submit'), submitLabel = $('submit-label');
+    var statusEl = $('status'), progress = $('progress'), progressBar = $('progress-bar'), busy = false;
+    var MAGIC = [0x4c, 0x56, 0x4c, 0x54, 0x30, 0x30, 0x30, 0x31]; // LVLT0001
+    var ARCHIVE_MAGIC = 0x4c564131; // LVA1
+    var MIME = {
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml',
+      mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac',
+      mp4: 'video/mp4', webm: 'video/webm', css: 'text/css;charset=utf-8', js: 'text/javascript;charset=utf-8', html: 'text/html;charset=utf-8'
+    };
+    function setStatus(text, cls) { statusEl.textContent = text || ''; statusEl.className = 'status' + (cls ? ' ' + cls : ''); }
+    function setBusy(on, label) {
+      busy = on; pass.disabled = on; submit.disabled = on; submit.classList.toggle('is-busy', on);
+      if (label) submitLabel.textContent = label;
+      if (!on) submitLabel.textContent = '解锁回忆';
+    }
+    function setProgress(show, value) {
+      progress.classList.toggle('is-show', !!show);
+      if (typeof value === 'number') progressBar.style.width = Math.max(0, Math.min(100, value)) + '%';
+    }
+    function mimeOf(path) {
+      var dot = path.lastIndexOf('.'); var ext = dot >= 0 ? path.slice(dot + 1).toLowerCase() : '';
+      return MIME[ext] || 'application/octet-stream';
+    }
+    function fmtMB(n) { return (n / 1048576).toFixed(1) + ' MB'; }
+
+    eye.addEventListener('click', function () {
+      var showing = pass.type === 'text';
+      pass.type = showing ? 'password' : 'text';
+      eye.setAttribute('aria-label', showing ? '显示口令' : '隐藏口令');
+      eye.title = showing ? '显示口令' : '隐藏口令';
+      $('eye-icon').innerHTML = showing
+        ? '<path d="M2.6 12s3.5-6.2 9.4-6.2S21.4 12 21.4 12s-3.5 6.2-9.4 6.2S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.8"/>'
+        : '<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5.9 0 9.4 6 9.4 6a16.9 16.9 0 0 1-3.2 3.9M6.2 7.4A17 17 0 0 0 2.6 12s3.5 6.2 9.4 6.2c1.3 0 2.5-.3 3.5-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+      pass.focus();
+    });
+
+    async function fetchVault() {
+      var res = await fetch('vault.bin', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP_' + res.status);
+      var total = parseInt(res.headers.get('content-length') || '0', 10) || 0;
+      if (!res.body || !res.body.getReader) return await res.arrayBuffer();
+      var reader = res.body.getReader(), chunks = [], received = 0;
+      while (true) {
+        var r = await reader.read();
+        if (r.done) break;
+        chunks.push(r.value); received += r.value.length;
+        if (total > 0) setStatus('正在下载加密数据… ' + Math.min(99, Math.round(received / total * 100)) + '%');
+      }
+      var out = new Uint8Array(received), off = 0;
+      for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
+      return out.buffer;
+    }
+
+    function unpack(buffer) {
+      var dv = new DataView(buffer), off = 0;
+      if (buffer.byteLength < 8 || dv.getUint32(0, false) !== ARCHIVE_MAGIC) throw new Error('BAD_ARCHIVE');
+      off = 8;
+      var count = dv.getUint32(4, false), files = new Map(), dec = new TextDecoder('utf-8');
+      for (var i = 0; i < count; i++) {
+        var plen = dv.getUint16(off, false); off += 2;
+        var path = dec.decode(new Uint8Array(buffer, off, plen)); off += plen;
+        var dlen = dv.getUint32(off, false); off += 4;
+        files.set(path, new Uint8Array(buffer, off, dlen)); off += dlen;
+      }
+      return files;
+    }
+
+    function buildApp(files) {
+      var dec = new TextDecoder('utf-8');
+      var appHtml = dec.decode(files.get('app.html'));
+      var appCss = dec.decode(files.get('app.css'));
+      var appJs = dec.decode(files.get('app.js'));
+      var assets = {}, revoke = [];
+      files.forEach(function (data, path) {
+        if (path.indexOf('assets/') !== 0) return;
+        var url = URL.createObjectURL(new Blob([data], { type: mimeOf(path) }));
+        assets[path] = url; revoke.push(url);
+      });
+      var cssTag = '<style>' + appCss.replace(/<\/style/gi, '<\\/style') + '</style>';
+      var assetsJson = JSON.stringify(assets).replace(/</g, '\\u003c');
+      var jsBody = ('window.__VAULT_ASSETS__=' + assetsJson + ';' + appJs).replace(/<\/script/gi, '<\\/script');
+      var scriptTag = '<script>' + jsBody + '<\/script>';
+      var cssRe = /<link\s+rel="stylesheet"\s+href="styles\.css"\s*\/?>/i;
+      var jsRe = /<script\s+type="module"\s+src="js\/main\.js"\s*><\/script>/i;
+      if (!cssRe.test(appHtml) || !jsRe.test(appHtml)) throw new Error('BAD_TEMPLATE');
+      var out = appHtml.replace(cssRe, function () { return cssTag; }).replace(jsRe, function () { return scriptTag; });
+      out = out.replace(/<link\s+rel="preload"[^>]*>\s*/gi, '');
+      window.addEventListener('pagehide', function () { revoke.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); });
+      document.open();
+      document.write(out);
+      document.close();
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var phrase = pass.value.trim().normalize('NFKC');
+      if (!phrase) { setStatus('请先输入访问口令', 'is-error'); pass.focus(); return; }
+      if (!window.crypto || !window.crypto.subtle) { setStatus('当前浏览器不支持解密，请换用系统浏览器或更新浏览器后再试', 'is-error'); return; }
+      setStatus(''); setProgress(true, 0); setBusy(true, '正在下载…');
+      try {
+        var raw = await fetchVault();
+        var bytes = new Uint8Array(raw);
+        for (var i = 0; i < MAGIC.length; i++) if (bytes[i] !== MAGIC[i]) throw new Error('BAD_VAULT');
+        var dv = new DataView(raw), iterations = dv.getUint32(8, false);
+        var salt = bytes.slice(12, 28), iv = bytes.slice(28, 40), cipher = bytes.slice(40);
+        if (iterations < 100000 || iterations > 5000000) throw new Error('BAD_VAULT');
+        setProgress(true, 35); setBusy(true, '正在解密…'); setStatus('正在校验口令并解密，请稍候…');
+        var enc = new TextEncoder();
+        var baseKey = await crypto.subtle.importKey('raw', enc.encode(phrase), 'PBKDF2', false, ['deriveKey']);
+        var key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        setProgress(true, 62);
+        var plain;
+        try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, tagLength: 128, additionalData: bytes.slice(0, 28) }, key, cipher); }
+        catch (err) { throw new Error('BAD_PASSWORD'); }
+        setProgress(true, 88); setStatus('口令正确，正在还原回忆…');
+        var files = unpack(plain);
+        await new Promise(function (r) { setTimeout(r, 30); });
+        buildApp(files);
+      } catch (err) {
+        setProgress(false, 0); setBusy(false);
+        if (err && err.message === 'BAD_PASSWORD') { setStatus('口令不正确，请再试一次', 'is-error'); pass.select(); }
+        else if (err && err.message === 'BAD_VAULT') { setStatus('加密数据损坏，请稍后重试', 'is-error'); }
+        else if (err && String(err.message || '').indexOf('HTTP_') === 0) { setStatus('无法载入加密数据（' + err.message.slice(5) + '），请检查网络后重试', 'is-error'); }
+        else { setStatus('解密失败，请刷新页面后重试', 'is-error'); }
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
